@@ -1,0 +1,8 @@
+{
+  // Site estático no Cloudflare Workers (só arquivos da pasta public)
+  "name": "rota-do-alemao",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": "./public"
+  }
+}

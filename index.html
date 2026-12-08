@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rota do Alemão</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, learning
+   IDEA a German rail line: 18 stations over 20 weeks, A1 gold, A2 red, B1 white, signage lettering
+   PICTURE the route map across the black top band, stations filled as units are finished
+   COLOUR black band #111, white ground, flag gold #ffcc00, flag red #d00000
+   TYPE Barlow Condensed 700 (DIN-like signage) + Barlow
+   LAYOUT band with title + stats on top, route full width under it; sticky tabs; one working column per view, two columns where it fits */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#141414,#f1f1f1);--mut:light-dark(#5a5a5a,#a8a8a8);--line:light-dark(#e2e2e2,#2e2e2e);--panel:light-dark(#f5f5f2,#1d1d1d);--red:light-dark(#c40000,#ff5145);--ok:light-dark(#1d7a3a,#5fd38a);--gold:#ffcc00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+.top{background:#111;color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:8px}
+.head{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(36px,6vw,52px)}
+.top p{margin:6px 0 0;color:#cfcfcf}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+.stat b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--gold);white-space:nowrap}
+.stat span{font-size:13px;color:#bdbdbd}
+.fig{position:relative;height:130px;margin-top:10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font-family:Barlow,sans-serif;font-size:13px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs a{flex:0 0 auto;padding:14px 14px 12px;color:var(--mut);text-decoration:none;font:600 17px "Barlow Condensed",sans-serif;border-bottom:3px solid transparent}
+.tabs a.on{color:var(--ink);border-color:var(--red)}
+.tabs a i{font-style:normal;background:var(--red);color:#fff;border-radius:10px;padding:0 7px;margin-left:5px;font-size:13px}
+main{padding-block:28px 64px}
+.grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid.two{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+h2{font-size:clamp(30px,4vw,40px);margin-bottom:6px}
+h3{font-size:22px;margin:0 0 10px}
+.mut{color:var(--mut)}
+.task{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;color:#111}
+.chk.y{background:var(--gold);border-color:var(--gold)}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px;font:600 16px Barlow,sans-serif;border:0;border-radius:8px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.red{background:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:#111}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,.tabs a:focus-visible,.unit:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn[disabled]{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lvl{margin-top:22px}
+.lvl h3{display:flex;align-items:center;gap:10px}
+.sw{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid var(--ink)}
+.unit{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 12px;border-radius:8px;cursor:pointer;border:1px solid transparent;background:none;width:100%;text-align:left;color:var(--ink);font:inherit}
+.unit:hover{border-color:var(--line);background:var(--panel)}
+.unit .wk{font:700 15px "Barlow Condensed",sans-serif;color:var(--mut);white-space:nowrap;width:4.2em}
+.unit b{font-weight:600}
+.tag{font-size:13px;padding:2px 9px;border-radius:20px;border:1px solid var(--line);white-space:nowrap}
+.tag.y{background:var(--gold);border-color:var(--gold);color:#111}
+.tag.c{background:var(--red);border-color:var(--red);color:#fff}
+.gram{border-left:4px solid var(--gold);padding:4px 0 4px 16px;margin:16px 0}
+.gram table{border-collapse:collapse;margin-top:8px}
+.gram td{padding:3px 16px 3px 0;border-bottom:1px solid var(--line)}
+.words{display:grid;gap:0;grid-template-columns:minmax(0,1fr)}
+.w{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.w .de{font-weight:600;font-size:17px}
+.w .pt{color:var(--mut);font-size:15px}
+.play{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.play:hover{border-color:var(--ink)}
+.play svg{width:16px;height:16px}
+.card{min-height:260px;display:grid;place-items:center;text-align:center;padding:28px;border-radius:14px;background:#111;color:#fff;position:relative}
+.card .big{font:700 clamp(30px,6vw,46px)/1.1 "Barlow Condensed",sans-serif}
+.card .sub{color:#d6d6d6;margin-top:10px;font-size:18px}
+.card .lv{position:absolute;top:14px;left:16px;font-size:13px;color:#aaa}
+.card .play{background:transparent;color:#fff;border-color:#555;margin:14px auto 0}
+.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.rate .btn{padding:10px 6px}
+.rate small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.opts{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);margin-top:16px}
+@media(min-width:600px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{font:500 17px Barlow,sans-serif;text-align:left;padding:14px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:52px}
+.opt:hover{border-color:var(--ink)}
+.opt.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{background:var(--red);border-color:var(--red);color:#fff}
+.q{font:700 clamp(26px,4.5vw,36px)/1.15 "Barlow Condensed",sans-serif;margin:8px 0}
+input[type=text]{font:16px Barlow,sans-serif;width:100%;padding:12px 14px;border-radius:8px;border:1px solid var(--mut);background:var(--bg);color:var(--ink)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:10px 0 4px}
+.bar>div{height:100%;background:var(--red)}
+.fb{margin-top:12px;font-weight:600;min-height:1.5em}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--red)}
+.empty{text-align:center;padding:40px 16px}
+.mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:grid;place-items:center;margin:18px auto}
+.mic.rec{animation:pulse 1s infinite}
+.mic svg{width:38px;height:38px}
+@keyframes pulse{50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--red) 25%,transparent)}}
+@media(prefers-reduced-motion:reduce){.mic.rec{animation:none}}
+.tips li{margin-bottom:8px}
+a{color:var(--red)}
+select{font:16px Barlow,sans-serif;padding:10px;border-radius:8px;border:1px solid var(--mut);background:var(--bg);color:var(--ink);max-width:100%}
+label.sw2{display:flex;gap:8px;align-items:center;font-size:15px}
+</style>
+</head>
+<body>
+<header class="top pad">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>Rota do Alemão</h1>
+        <p id="sub">Do zero ao B1 em 20 semanas, 25 minutos por dia.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sStreak">0</b><span>dias seguidos</span></div>
+        <div class="stat"><b id="sWords">0</b><span>palavras e frases</span></div>
+        <div class="stat"><b id="sDue">0</b><span>cartões para hoje</span></div>
+      </div>
+    </div>
+    <div class="fig" id="route" aria-label="Mapa da rota com as 18 estações"></div>
+  </div>
+</header>
+<nav class="pad"><div class="wrap tabs" id="tabs">
+  <a href="#rota">Rota</a><a href="#licao">Lição</a><a href="#cartoes">Cartões</a><a href="#treino">Treino</a><a href="#falar">Falar</a>
+</div></nav>
+<main class="pad"><div class="wrap" id="view"></div></main>
+
+<script>
+{
+const LV={A1:{n:"Iniciante",c:"#ffcc00"},A2:{n:"Intermediário",c:"#d00000"},B1:{n:"Avançado",c:"#ffffff"}};
+const U=[
+{l:"A1",wk:"1",de:"Begrüßungen",pt:"Cumprimentos",w:"Hallo=Olá;Guten Morgen=Bom dia;Guten Tag=Bom dia / Boa tarde (formal);Guten Abend=Boa noite (ao chegar);Gute Nacht=Boa noite (ao dormir);Tschüss=Tchau;Auf Wiedersehen=Até logo (formal);Danke=Obrigado;Bitte=Por favor / De nada;Entschuldigung=Com licença / Desculpe;Ja=Sim;Nein=Não;Wie geht's?=Como vai?;Mir geht's gut, danke.=Estou bem, obrigado.;Bis morgen!=Até amanhã!",
+g:"<b>du</b> é o “você” informal (amigos, família). <b>Sie</b> é o formal (sempre com S maiúsculo). Na dúvida com estranhos, use Sie.<br><br>Pronúncia: <b>w</b> soa como v (Wasser = vásser), <b>z</b> como ts, <b>ei</b> como ai, <b>ie</b> como i longo, <b>ch</b> é um sopro na garganta."},
+{l:"A1",wk:"1–2",de:"Sich vorstellen",pt:"Apresentar-se",w:"ich=eu;du=você (informal);er / sie / es=ele / ela / (neutro);wir=nós;ihr=vocês;Sie=o senhor / a senhora;Ich heiße Nathan.=Eu me chamo Nathan.;Wie heißt du?=Como você se chama?;Ich komme aus Brasilien.=Eu venho do Brasil.;Woher kommst du?=De onde você é?;Ich wohne auf dem Land.=Eu moro no campo.;Ich bin Brasilianer.=Eu sou brasileiro.;Ich spreche ein bisschen Deutsch.=Eu falo um pouco de alemão.;Freut mich!=Prazer!",
+g:"O verbo <b>sein</b> (ser/estar):<table><tr><td>ich bin</td><td>wir sind</td></tr><tr><td>du bist</td><td>ihr seid</td></tr><tr><td>er/sie/es ist</td><td>sie/Sie sind</td></tr></table><br>Regra de ouro: na frase normal, o verbo fica sempre na <b>2ª posição</b>. Heute <b>bin</b> ich müde."},
+{l:"A1",wk:"2–3",de:"Zahlen und Zeit",pt:"Números e horas",w:"eins=um;zwei=dois;drei=três;vier=quatro;fünf=cinco;zehn=dez;zwanzig=vinte;hundert=cem;heute=hoje;morgen=amanhã;gestern=ontem;der Montag=a segunda-feira;das Wochenende=o fim de semana;Wie spät ist es?=Que horas são?;Es ist drei Uhr.=São três horas.",
+g:"De 21 a 99, a unidade vem antes: <b>einundzwanzig</b> = “um e vinte” = 21.<br><br>Horas: <b>halb vier</b> = meia para as quatro = <b>3:30</b>. Cuidado, é o contrário do que parece!"},
+{l:"A1",wk:"3–4",de:"Familie",pt:"Família",w:"die Familie=a família;die Mutter=a mãe;der Vater=o pai;die Eltern=os pais;der Sohn=o filho;die Tochter=a filha;der Bruder=o irmão;die Schwester=a irmã;die Frau=a mulher / esposa;der Mann=o homem / marido;das Kind=a criança;Ich habe einen Sohn.=Eu tenho um filho.;Das ist meine Frau.=Esta é minha esposa.;Hast du Geschwister?=Você tem irmãos?",
+g:"O verbo <b>haben</b> (ter):<table><tr><td>ich habe</td><td>wir haben</td></tr><tr><td>du hast</td><td>ihr habt</td></tr><tr><td>er/sie/es hat</td><td>sie/Sie haben</td></tr></table><br><b>mein</b> para der/das, <b>meine</b> para die e plural: mein Vater, meine Mutter."},
+{l:"A1",wk:"4–5",de:"Essen und Trinken",pt:"Comida e bebida",w:"das Wasser=a água;der Kaffee=o café;das Brot=o pão;die Milch=o leite;das Fleisch=a carne;das Gemüse=os legumes;der Apfel=a maçã;das Bier=a cerveja;lecker=gostoso;Ich habe Hunger.=Estou com fome.;Ich möchte einen Kaffee, bitte.=Eu queria um café, por favor.;Die Rechnung, bitte.=A conta, por favor.;Das schmeckt gut!=Isso está gostoso!;Guten Appetit!=Bom apetite!",
+g:"<b>möchten</b> é o jeito educado de pedir: ich möchte, du möchtest, er möchte, wir möchten.<br><br>Em alemão “estou com fome” é “eu <b>tenho</b> fome”: Ich habe Hunger / Durst (sede)."},
+{l:"A1",wk:"5–6",de:"Alltag",pt:"Rotina",w:"arbeiten=trabalhar;schlafen=dormir;essen=comer;trinken=beber;machen=fazer;lernen=aprender / estudar;spielen=jogar / brincar;aufstehen=levantar-se;immer=sempre;oft=frequentemente;manchmal=às vezes;Ich stehe um sechs Uhr auf.=Eu me levanto às seis.;Was machst du heute?=O que você vai fazer hoje?;Ich lerne Deutsch.=Eu estudo alemão.;Ich arbeite nachts.=Eu trabalho à noite.",
+g:"Verbos regulares tiram o <b>-en</b> e recebem a terminação:<table><tr><td>ich lern<b>e</b></td><td>wir lern<b>en</b></td></tr><tr><td>du lern<b>st</b></td><td>ihr lern<b>t</b></td></tr><tr><td>er lern<b>t</b></td><td>sie lern<b>en</b></td></tr></table>"},
+{l:"A1",wk:"6–7",de:"Wohnung und Stadt",pt:"Casa e cidade",w:"das Haus=a casa;die Wohnung=o apartamento;das Zimmer=o quarto / cômodo;die Küche=a cozinha;das Bad=o banheiro;der Tisch=a mesa;die Stadt=a cidade;das Dorf=a vila;der Bahnhof=a estação de trem;der Supermarkt=o supermercado;die Kirche=a igreja;Wo ist der Bahnhof?=Onde fica a estação?;Es gibt hier einen Park.=Tem um parque aqui.;Meine Wohnung ist klein.=Meu apartamento é pequeno.",
+g:"Todo substantivo tem gênero: <b>der</b> (masc.), <b>die</b> (fem.), <b>das</b> (neutro). Artigo indefinido: <b>ein</b> / <b>eine</b> / <b>ein</b>.<br><br>Aprenda sempre a palavra junto com o artigo. No plural, todos usam <b>die</b>. Substantivos sempre com letra maiúscula."},
+{l:"A2",wk:"8",de:"Einkaufen",pt:"Compras",w:"kaufen=comprar;kosten=custar;teuer=caro;billig=barato;das Geld=o dinheiro;die Größe=o tamanho;die Tasche=a bolsa / sacola;die Schuhe=os sapatos;Wie viel kostet das?=Quanto custa isso?;Ich nehme das.=Vou levar isso.;Kann ich mit Karte zahlen?=Posso pagar com cartão?;Haben Sie das in Größe M?=Vocês têm isso no tamanho M?;Ich suche einen Pullover.=Estou procurando um suéter.",
+g:"<b>Acusativo</b> (objeto direto): só o masculino muda.<table><tr><td>der → <b>den</b></td><td>ein → <b>einen</b></td></tr><tr><td>die, das</td><td>não mudam</td></tr></table><br>Der Tisch ist schön. → Ich kaufe <b>den</b> Tisch."},
+{l:"A2",wk:"9",de:"Den Weg finden",pt:"Pedir direções",w:"links=à esquerda;rechts=à direita;geradeaus=em frente;die Straße=a rua;die Ampel=o semáforo;die Ecke=a esquina;neben=ao lado de;gegenüber=em frente a;mit dem Bus=de ônibus;Wie komme ich zum Bahnhof?=Como chego à estação?;Gehen Sie geradeaus.=Siga em frente.;Biegen Sie links ab.=Vire à esquerda.;Es ist in der Nähe.=É perto.",
+g:"<b>Dativo</b> depois de <b>mit, zu, bei, von, aus, nach, seit</b>:<table><tr><td>der → <b>dem</b></td><td>das → <b>dem</b></td></tr><tr><td>die → <b>der</b></td><td>plural → den (+n)</td></tr></table><br>Contrações: zu dem = <b>zum</b>, zu der = <b>zur</b>."},
+{l:"A2",wk:"10",de:"Arbeit",pt:"Trabalho",w:"die Arbeit=o trabalho;der Chef=o chefe;der Kollege=o colega;das Büro=o escritório;der Kunde=o cliente;verkaufen=vender;die Besprechung=a reunião;können=poder / conseguir;müssen=ter que;wollen=querer;Ich muss heute arbeiten.=Tenho que trabalhar hoje.;Kannst du mir helfen?=Você pode me ajudar?;Ich will mehr verdienen.=Quero ganhar mais.",
+g:"Verbos <b>modais</b>: o modal vai na 2ª posição e o verbo principal vai para o <b>final</b>, no infinitivo.<br>Ich <b>kann</b> gut Deutsch <b>sprechen</b>.<table><tr><td>ich kann / muss / will</td></tr><tr><td>du kannst / musst / willst</td></tr><tr><td>er kann / muss / will</td></tr></table>"},
+{l:"A2",wk:"11",de:"Freizeit",pt:"Tempo livre",w:"die Freizeit=o tempo livre;das Spiel=o jogo;lesen=ler;kochen=cozinhar;Musik hören=ouvir música;gern=com gosto (gostar de);Ich spiele gern Fußball.=Eu gosto de jogar futebol.;Was hast du am Wochenende gemacht?=O que você fez no fim de semana?;Ich habe ein Buch gelesen.=Eu li um livro.;Ich bin ins Kino gegangen.=Eu fui ao cinema.;Hast du Lust?=Você está a fim?;Wir haben zusammen gekocht.=Nós cozinhamos juntos.",
+g:"<b>Perfekt</b> (passado falado) = haben/sein + particípio no final.<br>Regulares: <b>ge</b>spiel<b>t</b>, <b>ge</b>mach<b>t</b>. Irregulares: <b>ge</b>les<b>en</b>, <b>ge</b>gang<b>en</b>.<br><br>Use <b>sein</b> com movimento ou mudança de estado: ich <b>bin</b> gefahren, ich <b>bin</b> gegangen."},
+{l:"A2",wk:"12",de:"Gesundheit",pt:"Saúde",w:"der Kopf=a cabeça;der Bauch=a barriga;der Rücken=as costas;das Bein=a perna;der Arm=o braço;der Arzt=o médico;die Apotheke=a farmácia;krank=doente;Ich habe Kopfschmerzen.=Estou com dor de cabeça.;Mein Rücken tut weh.=Minhas costas doem.;Mir ist kalt.=Estou com frio.;Ich brauche einen Termin.=Preciso marcar uma consulta.;Gute Besserung!=Melhoras!",
+g:"Para dor: <b>___ tut weh</b> (Mein Bein tut weh) ou <b>Ich habe ___schmerzen</b> (Bauchschmerzen).<br><br>Sensações usam dativo: <b>Mir</b> ist kalt / warm / schlecht. Literalmente “para mim está frio”."},
+{l:"A2",wk:"13",de:"Reisen",pt:"Viagem",w:"der Zug=o trem;das Flugzeug=o avião;der Flughafen=o aeroporto;die Fahrkarte=a passagem;der Koffer=a mala;abfahren=partir;ankommen=chegar;umsteigen=fazer baldeação;Wann fährt der Zug ab?=Quando o trem parte?;Ich komme um acht Uhr an.=Eu chego às oito.;Einmal nach Berlin, bitte.=Uma passagem para Berlim, por favor.;Der Zug hat Verspätung.=O trem está atrasado.;Wo muss ich umsteigen?=Onde tenho que fazer baldeação?",
+g:"Verbos <b>separáveis</b>: o prefixo se solta e vai para o final da frase.<br><b>an</b>kommen → Ich <b>komme</b> um acht Uhr <b>an</b>.<br><b>auf</b>stehen → Ich <b>stehe</b> früh <b>auf</b>.<br><br>No Perfekt o ge entra no meio: an<b>ge</b>kommen."},
+{l:"A2",wk:"14",de:"Wetter",pt:"Tempo e estações",w:"das Wetter=o tempo (clima);die Sonne=o sol;der Regen=a chuva;der Schnee=a neve;der Wind=o vento;warm=quente / morno;kalt=frio;der Frühling=a primavera;der Sommer=o verão;der Herbst=o outono;der Winter=o inverno;Wie ist das Wetter?=Como está o tempo?;Es regnet.=Está chovendo.;Heute ist es wärmer als gestern.=Hoje está mais quente que ontem.",
+g:"Tempo usa <b>es</b> como sujeito: Es regnet, es schneit, es ist kalt.<br><br>Comparativo com <b>-er + als</b>: warm → wärm<b>er</b> als. Superlativo: <b>am</b> wärm<b>sten</b>. Muitos ganham trema: kalt → kälter, groß → größer."},
+{l:"B1",wk:"15–16",de:"Meinungen",pt:"Dar opinião",w:"Meiner Meinung nach…=Na minha opinião…;Ich finde, dass…=Eu acho que…;Ich glaube, das stimmt.=Acho que isso está certo.;Da bin ich anderer Meinung.=Nisso eu discordo.;weil=porque;obwohl=embora;deshalb=por isso;der Vorteil=a vantagem;der Nachteil=a desvantagem;einerseits … andererseits=por um lado … por outro;Ich lerne Deutsch, weil ich reisen will.=Estudo alemão porque quero viajar.;Ich weiß, dass es schwer ist.=Sei que é difícil.;Obwohl es regnet, gehe ich raus.=Embora esteja chovendo, eu vou sair.",
+g:"<b>weil, dass, obwohl, wenn, ob</b> mandam o verbo conjugado para o <b>final</b> da oração:<br>…, weil ich müde <b>bin</b>.<br><br><b>deshalb</b> não faz isso: ele ocupa a 1ª posição e o verbo vem logo depois. Deshalb <b>lerne</b> ich jeden Tag."},
+{l:"B1",wk:"16–17",de:"Pläne und Zukunft",pt:"Planos e futuro",w:"werden=tornar-se / (futuro);die Zukunft=o futuro;das Ziel=o objetivo;der Plan=o plano;vielleicht=talvez;bald=em breve;nächstes Jahr=no ano que vem;sich entscheiden=decidir-se;Ich werde nächstes Jahr nach Deutschland fliegen.=Ano que vem vou para a Alemanha.;Wenn ich Zeit habe, lerne ich jeden Tag.=Quando tenho tempo, estudo todo dia.;Ich würde gern in Deutschland arbeiten.=Eu gostaria de trabalhar na Alemanha.;Was würdest du machen?=O que você faria?;Mein Ziel ist, fließend zu sprechen.=Meu objetivo é falar fluente.",
+g:"Futuro: <b>werden</b> + infinitivo no final. Ich <b>werde</b> morgen <b>arbeiten</b>. (Na fala, o presente + tempo também serve: Morgen arbeite ich.)<br><br>Condicional: <b>würde</b> + infinitivo = “faria”. Ich <b>würde</b> gern <b>reisen</b>.<br><br>Frase com <b>wenn</b> primeiro: a principal começa pelo verbo. Wenn…, <b>lerne</b> ich."},
+{l:"B1",wk:"17–18",de:"Gefühle",pt:"Sentimentos",w:"sich freuen=alegrar-se;sich ärgern=irritar-se;sich fühlen=sentir-se;glücklich=feliz;traurig=triste;müde=cansado;nervös=nervoso;stolz=orgulhoso;die Freundschaft=a amizade;Ich freue mich auf das Wochenende.=Estou animado com o fim de semana.;Ich fühle mich heute müde.=Hoje me sinto cansado.;Ärger dich nicht!=Não se irrite!;Ich vermisse dich.=Sinto sua falta.;Ich bin stolz auf dich.=Tenho orgulho de você.",
+g:"Verbos <b>reflexivos</b>:<table><tr><td>ich freue <b>mich</b></td><td>wir freuen <b>uns</b></td></tr><tr><td>du freust <b>dich</b></td><td>ihr freut <b>euch</b></td></tr><tr><td>er freut <b>sich</b></td><td>sie freuen <b>sich</b></td></tr></table><br>sich freuen <b>auf</b> = algo que vai vir; sich freuen <b>über</b> = algo que já aconteceu."},
+{l:"B1",wk:"19–20",de:"Nachrichten",pt:"Notícias e sociedade",w:"die Nachrichten=as notícias;die Regierung=o governo;die Umwelt=o meio ambiente;die Wirtschaft=a economia;die Gesellschaft=a sociedade;die Lösung=a solução;war=era / estava;hatte=tinha;Früher hatte ich keine Zeit.=Antigamente eu não tinha tempo.;Es war einmal…=Era uma vez…;Das Haus wird gebaut.=A casa está sendo construída.;Ich habe in den Nachrichten gelesen, dass…=Li nas notícias que…;Was denkst du darüber?=O que você acha disso?",
+g:"<b>Präteritum</b>: na fala, os alemães usam principalmente com sein, haben e modais: ich <b>war</b>, ich <b>hatte</b>, ich <b>konnte</b>, ich <b>musste</b>.<br><br><b>Passiva</b> = werden + particípio no final: Das Auto <b>wird</b> heute <b>repariert</b>."}
+];
+U.forEach((u,i)=>{u.i=i;u.items=u.w.split(";").map(s=>{const k=s.indexOf("=");return{de:s.slice(0,k).trim(),pt:s.slice(k+1).trim(),u:i}})});
+const ALL=U.flatMap(u=>u.items);
+const byDe=Object.fromEntries(ALL.map(x=>[x.de,x]));
+const IV=[0,1,3,7,14,30,60];
+const day=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
+let S={done:{},cards:{},log:{},streak:{last:null,n:0},rate:.9,rev:false};
+try{const s=JSON.parse(localStorage.getItem("rota-alemao")||"null");if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem("rota-alemao",JSON.stringify(S))}catch(e){}};
+const L=()=>{const t=day();return S.log[t]||(S.log[t]={lesson:false,cards:0,quiz:false,speak:0})};
+const active=()=>{const t=day();if(S.streak.last===t)return;S.streak.n=S.streak.last===t-1?S.streak.n+1:1;S.streak.last=t};
+const curU=()=>{const i=U.findIndex(u=>!S.done[u.i]);return i<0?U.length-1:i};
+const due=()=>Object.keys(S.cards).filter(k=>byDe[k]&&S.cards[k].due<=day());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const PLAY='<svg viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2z" fill="currentColor"/><path d="M11.5 5a4 4 0 0 1 0 6M13.5 3a7 7 0 0 1 0 10" stroke="currentColor" fill="none" stroke-width="1.5"/></svg>';
+const MIC='<svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+let voice=null;
+const pickVoice=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>/de[-_]DE/i.test(x.lang)&&/google|natural|neural/i.test(x.name))||v.find(x=>/^de/i.test(x.lang))||null}catch(e){}};
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+const speak=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/…/g,""));u.lang="de-DE";if(voice)u.voice=voice;u.rate=S.rate;speechSynthesis.speak(u)}catch(e){}};
+const norm=s=>s.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const learned=()=>{const d=U.filter(u=>S.done[u.i]);return(d.length?d:[U[curU()]]).flatMap(u=>u.items)};
+const V=document.getElementById("view");
+document.addEventListener("click",e=>{const p=e.target.closest("[data-say]");if(p)speak(p.dataset.say)});
+
+function header(){
+  const c=curU(),u=U[c],n=Object.keys(S.done).length;
+  document.getElementById("sub").textContent=n>=U.length?"Rota completa! Continue revisando os cartões todo dia.":`Semana ${u.wk} de 20 · ${LV[u.l].n} (${u.l}) · próxima estação: ${u.de}`;
+  document.getElementById("sStreak").textContent=S.streak.last>=day()-1?S.streak.n:0;
+  document.getElementById("sWords").textContent=Object.keys(S.cards).length;
+  const d=due().length;document.getElementById("sDue").textContent=d;
+  document.querySelectorAll("#tabs a").forEach(a=>{a.classList.toggle("on",a.hash==="#"+view);if(a.hash==="#cartoes")a.innerHTML="Cartões"+(d?`<i>${d}</i>`:"")});
+  drawRoute();
+}
+const RT=document.getElementById("route");
+function drawRoute(){
+  const W=RT.clientWidth,H=RT.clientHeight,m=W<520?14:22,n=U.length,y=H/2+6,c=curU();
+  const x=i=>m+i*(W-2*m)/(n-1);let s="";
+  for(let i=0;i<n-1;i++)s+=`<line x1="${x(i)}" y1="${y}" x2="${x(i+1)}" y2="${y}" stroke="${LV[U[i+1].l].c}" stroke-width="${W<520?5:7}" stroke-linecap="round" opacity="${S.done[i]?1:.45}"/>`;
+  let prev="";U.forEach((u,i)=>{if(u.l!==prev){prev=u.l;s+=`<text x="${x(i)}" y="${y+34}" fill="${LV[u.l].c==="#ffffff"?"#ddd":LV[u.l].c}" font-weight="600">${u.l}${W>=520?" · "+LV[u.l].n:""}</text>`}});
+  U.forEach((u,i)=>{const r=W<520?(i===c?8:5):(i===c?11:7),d=S.done[i];
+    s+=`<circle cx="${x(i)}" cy="${y}" r="${r}" fill="${d?LV[u.l].c:"#111"}" stroke="${i===c?"#fff":LV[u.l].c}" stroke-width="${i===c?3:2.5}"/>`});
+  const cx=x(c),anc=cx<W*.2?"start":cx>W*.8?"end":"middle";
+  s+=`<line x1="${cx}" y1="${y-14}" x2="${cx}" y2="${y-30}" stroke="#fff" stroke-width="1.5"/><text x="${cx}" y="${y-38}" fill="#fff" text-anchor="${anc}" font-weight="700" style="font-size:16px">${esc(U[c].de)}</text>`;
+  RT.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+}
+const ro=new ResizeObserver(drawRoute);ro.observe(RT);
+
+function vRota(){
+  const l=L(),c=curU(),d=due().length;
+  const t=(ok,a,b,btn)=>`<div class="task"><span class="chk ${ok?"y":""}">${ok?"✓":""}</span><div><b>${a}</b><div class="mut" style="font-size:15px">${b}</div></div>${btn}</div>`;
+  V.innerHTML=`<div class="grid two"><section>
+  <h2>Plano de hoje</h2><p class="mut" style="margin:0 0 12px">Cerca de 25 minutos. Constância vale mais que maratona.</p>
+  <div class="panel">
+   ${t(l.cards>0&&d===0,"Revisar cartões · 5 min",d?`${d} cartões esperando`:Object.keys(S.cards).length?"Tudo revisado hoje":"Conclua a primeira lição para criar cartões",'<a class="btn ghost" href="#cartoes">Abrir</a>')}
+   ${t(l.lesson,`Lição: ${esc(U[c].de)} · 10 min`,`${esc(U[c].pt)} · ${U[c].items.length} palavras e frases`,'<a class="btn red" href="#licao">Estudar</a>')}
+   ${t(l.quiz,"Treino rápido · 5 min","10 perguntas do que você já viu",'<a class="btn ghost" href="#treino">Treinar</a>')}
+   ${t(l.speak>=5,"Falar em voz alta · 5 min",`${l.speak} de 5 frases hoje`,'<a class="btn ghost" href="#falar">Falar</a>')}
+  </div>
+  <h3 style="margin-top:28px">Como chegar lá em 4 a 5 meses</h3>
+  <ul class="tips">
+   <li><b>Uma estação por semana.</b> Faça a lição no começo da semana e use os outros dias para cartões, treino e fala.</li>
+   <li><b>Fale desde o dia 1.</b> Repita cada frase em voz alta, mesmo errando. Falar é músculo.</li>
+   <li><b>Escute todo dia.</b> 10 minutos de série <a href="https://learngerman.dw.com">Nicos Weg (DW, grátis, A1 a B1)</a> ou vídeos do canal Easy German no YouTube.</li>
+   <li><b>Fins das semanas 7, 14 e 20:</b> pare para revisar tudo do nível antes de seguir.</li>
+   <li>Depois do B1, o próximo passo é conversar com nativos (Tandem, HelloTalk) e consumir conteúdo só em alemão.</li>
+  </ul>
+  </section><section><h2>As 18 estações</h2>
+  ${["A1","A2","B1"].map(lv=>`<div class="lvl"><h3><span class="sw" style="background:${LV[lv].c}"></span>${LV[lv].n} · ${lv}</h3>
+   ${U.filter(u=>u.l===lv).map(u=>`<button class="unit" data-u="${u.i}"><span class="wk">Sem. ${u.wk}</span><span><b>${esc(u.de)}</b> <span class="mut">· ${esc(u.pt)}</span></span>${S.done[u.i]?'<span class="tag y">feita</span>':u.i===c?'<span class="tag c">agora</span>':'<span class="tag">'+u.items.length+'</span>'}</button>`).join("")}</div>`).join("")}
+  <div class="row" style="margin-top:20px"><label class="sw2" for="rate">Velocidade do áudio</label><select id="rate"><option value=".7">Devagar</option><option value=".9">Normal</option><option value="1.1">Rápido</option></select></div>
+  </section></div>`;
+  document.getElementById("rate").value=String(S.rate).replace(/^0/,"");
+  document.getElementById("rate").onchange=e=>{S.rate=+e.target.value;save();speak("Hallo, wie geht's?")};
+  V.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{selU=+b.dataset.u;location.hash="licao"});
+}
+
+let selU=null;
+function vLicao(){
+  const i=selU??curU(),u=U[i],d=S.done[i];
+  V.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:14px"><label class="sw2" for="usel">Estação</label><select id="usel" style="flex:1;max-width:420px">${U.map(x=>`<option value="${x.i}" ${x.i===i?"selected":""}>${x.l} · Sem. ${x.wk} · ${esc(x.de)}</option>`).join("")}</select></div>
+  <div class="grid two"><section>
+   <p class="mut" style="margin:0">${LV[u.l].n} · ${u.l} · Semana ${u.wk}</p>
+   <h2>${esc(u.de)}</h2><p style="margin:0;font-size:18px" class="mut">${esc(u.pt)}</p>
+   <div class="gram">${u.g}</div>
+   <div class="panel"><h3>Como estudar esta lição</h3><ol style="margin:0;padding-left:20px"><li>Toque em cada palavra para ouvir e repita em voz alta 2 vezes.</li><li>Leia a gramática ao lado com calma.</li><li>Conclua a lição: as palavras viram cartões de revisão.</li><li>Nos próximos dias, use Treino e Falar com estas frases.</li></ol>
+   <div class="row" style="margin-top:16px">${d?'<span class="tag y">Lição concluída</span><a class="btn ghost" href="#treino">Treinar agora</a>':`<button class="btn red" id="fin">Concluir lição e criar ${u.items.length} cartões</button>`}<button class="btn ghost" id="all">Ouvir tudo</button></div></div>
+  </section><section><h3>Palavras e frases</h3><div class="words">
+   ${u.items.map(x=>`<div class="w"><button class="play" data-say="${esc(x.de)}" aria-label="Ouvir">${PLAY}</button><div><div class="de">${esc(x.de)}</div><div class="pt">${esc(x.pt)}</div></div></div>`).join("")}
+  </div></section></div>`;
+  document.getElementById("usel").onchange=e=>{selU=+e.target.value;vLicao()};
+  document.getElementById("all").onclick=()=>{try{speechSynthesis.cancel();u.items.forEach(x=>{const q=new SpeechSynthesisUtterance(x.de.replace(/…/g,""));q.lang="de-DE";if(voice)q.voice=voice;q.rate=S.rate;speechSynthesis.speak(q)})}catch(e){}};
+  const f=document.getElementById("fin");
+  if(f)f.onclick=()=>{S.done[i]=true;u.items.forEach(x=>{if(!S.cards[x.de])S.cards[x.de]={b:0,due:day()}});L().lesson=true;active();save();selU=null;header();vLicao();window.scrollTo({top:0,behavior:"smooth"})};
+}
+
+let queue=[],flip=false;
+function vCartoes(){
+  if(!queue.length)queue=shuf(due());
+  const k=queue[0];
+  if(!k){const n=Object.keys(S.cards).length;V.innerHTML=`<div class="empty"><h2>${n?"Tudo revisado por hoje":"Nenhum cartão ainda"}</h2><p class="mut">${n?`Você tem ${n} cartões. Volte amanhã para os próximos.`:"Conclua sua primeira lição para criar os cartões."}</p><a class="btn red" href="${n?"#falar":"#licao"}">${n?"Praticar fala":"Ir para a lição"}</a></div>`;return}
+  const x=byDe[k],c=S.cards[k],rev=S.rev;
+  const front=rev?x.pt:x.de,back=rev?x.de:x.pt;
+  V.innerHTML=`<div style="max-width:640px;margin:0 auto">
+   <div class="row" style="justify-content:space-between"><span class="mut">${queue.length} restantes · caixa ${c.b+1} de 7</span><label class="sw2"><input type="checkbox" id="rev" ${rev?"checked":""}> Português primeiro</label></div>
+   <div class="card" style="margin-top:12px"><span class="lv">${U[x.u].l} · ${esc(U[x.u].de)}</span><div>
+    <div class="big">${esc(front)}</div>
+    ${flip?`<div class="sub">${esc(back)}</div>`:""}
+    ${!rev||flip?`<button class="play" data-say="${esc(x.de)}" aria-label="Ouvir">${PLAY}</button>`:""}
+   </div></div>
+   ${flip?`<div class="rate">${["Errei|de novo","Difícil|amanhã","Bom|"+IV[Math.min(c.b+1,6)]+" dias","Fácil|"+IV[Math.min(c.b+2,6)]+" dias"].map((t,j)=>{const[a,b]=t.split("|");return`<button class="btn ${j===0?"red":j===3?"gold":"ghost"}" data-r="${j}">${a}<small>${b}</small></button>`}).join("")}</div>`:`<button class="btn" id="show" style="width:100%;margin-top:14px">Mostrar resposta</button>`}
+  </div>`;
+  if(!rev&&!flip)speak(x.de);
+  document.getElementById("rev").onchange=e=>{S.rev=e.target.checked;save();flip=false;vCartoes()};
+  const sh=document.getElementById("show");if(sh)sh.onclick=()=>{flip=true;vCartoes();if(rev)speak(x.de)};
+  V.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const r=+b.dataset.r;
+    if(r===0){c.b=0;c.due=day();queue.push(queue.shift())}
+    else{c.b=r===1?c.b:Math.min(c.b+(r===2?1:2),6);c.due=day()+(r===1?1:IV[c.b]);queue.shift()}
+    L().cards++;active();save();flip=false;header();vCartoes()});
+}
+
+let Q=null;
+function newQuiz(){const pool=learned();Q={i:0,ok:0,qs:shuf(pool).slice(0,10).map((x,j)=>({x,t:j%4===3&&x.de.length<34?3:Math.floor(Math.random()*3)})),pool,ans:null}}
+function vTreino(){
+  if(!Q)newQuiz();
+  if(Q.i>=Q.qs.length){const p=Math.round(Q.ok/Q.qs.length*100);L().quiz=true;active();save();header();
+    V.innerHTML=`<div class="empty"><h2>${Q.ok} de ${Q.qs.length} certas</h2><p class="mut">${p>=80?"Excelente! Pode seguir para a próxima estação.":p>=50?"Bom. Revise os cartões e tente de novo.":"Volte na lição e ouça as palavras mais uma vez."}</p><div class="row" style="justify-content:center"><button class="btn red" id="again">Novo treino</button><a class="btn ghost" href="#falar">Praticar fala</a></div></div>`;
+    document.getElementById("again").onclick=()=>{newQuiz();vTreino()};return}
+  const {x,t}=Q.qs[Q.i],nOpt=4;
+  const others=shuf(ALL.filter(y=>y.de!==x.de&&(y.de.includes(" ")===x.de.includes(" ")))).slice(0,nOpt-1);
+  const opts=Q.opts||(Q.opts=shuf([x,...others]));
+  const label=["O que significa?","Como se diz em alemão?","Ouça e escolha o significado","Escreva em alemão"][t];
+  const prompt=t===0?x.de:t===1||t===3?x.pt:"";
+  V.innerHTML=`<div style="max-width:720px;margin:0 auto">
+   <div class="row" style="justify-content:space-between"><span class="mut">Pergunta ${Q.i+1} de ${Q.qs.length}</span><span class="mut">${Q.ok} certas</span></div>
+   <div class="bar"><div style="width:${Q.i/Q.qs.length*100}%"></div></div>
+   <p class="mut" style="margin:18px 0 0">${label}</p>
+   ${t===2?`<div class="row" style="margin:10px 0"><button class="btn red" data-say="${esc(x.de)}">${PLAY.replace('<svg','<svg width="18" height="18"')} Ouvir de novo</button></div>`:`<div class="q">${esc(prompt)}${t===0?` <button class="play" style="display:inline-grid;vertical-align:middle" data-say="${esc(x.de)}" aria-label="Ouvir">${PLAY}</button>`:""}</div>`}
+   ${t===3?`<form id="wf" class="row" style="margin-top:12px"><input type="text" id="wi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Digite aqui (ae, oe, ue e ss valem)" style="flex:1 1 260px"><button class="btn red">Conferir</button></form>`:
+   `<div class="opts">${opts.map((o,j)=>`<button class="opt" data-o="${j}">${esc(t===1?o.de:o.pt)}</button>`).join("")}</div>`}
+   <div class="fb" id="fb"></div><div id="nx"></div></div>`;
+  if(t===2)speak(x.de);
+  const done=(ok,msg)=>{if(ok)Q.ok++;const fb=document.getElementById("fb");fb.className="fb "+(ok?"ok":"no");fb.textContent=msg;
+    document.getElementById("nx").innerHTML='<button class="btn" id="nb" style="margin-top:10px">Próxima</button>';
+    const nb=document.getElementById("nb");nb.focus();nb.onclick=()=>{Q.i++;Q.opts=null;vTreino()};speak(x.de)};
+  if(t===3){document.getElementById("wi").focus();document.getElementById("wf").onsubmit=e=>{e.preventDefault();if(document.getElementById("nb"))return;const v=document.getElementById("wi").value;const ok=norm(v)===norm(x.de);done(ok,ok?"Certo!":"Resposta: "+x.de)}}
+  else V.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(document.getElementById("nb"))return;const o=opts[+b.dataset.o],ok=o.de===x.de;
+    b.classList.add(ok?"right":"wrong");if(!ok)V.querySelectorAll("[data-o]")[opts.indexOf(x)].classList.add("right");done(ok,ok?"Certo!":"Correto: "+(t===1?x.de:x.pt))});
+}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let F=null;
+function vFalar(){
+  const pool=learned().filter(x=>x.de.includes(" ")&&x.de.length>8);
+  if(!F||!pool.includes(F))F=pool[Math.floor(Math.random()*pool.length)];
+  const x=F,l=L();
+  V.innerHTML=`<div style="max-width:640px;margin:0 auto;text-align:center">
+   <p class="mut">Frases de hoje: ${l.speak} de 5 · ouça, depois fale em voz alta</p>
+   <p style="font-size:18px;margin:16px 0 4px">${esc(x.pt)}</p>
+   <div class="q" id="de" style="filter:blur(7px);cursor:pointer" title="Toque para revelar">${esc(x.de)}</div>
+   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" data-say="${esc(x.de)}">Ouvir</button><button class="btn ghost" id="slow">Ouvir devagar</button><button class="btn ghost" id="rv">Mostrar texto</button></div>
+   ${SR?`<button class="mic" id="mic" aria-label="Falar">${MIC}</button><p class="mut" id="st">Toque no microfone e fale a frase em alemão</p>`:`<p class="mut" style="margin-top:24px">Seu navegador não reconhece fala (use o Chrome no celular ou PC para corrigir sua pronúncia). Repita a frase em voz alta e marque abaixo.</p><button class="btn red" id="said" style="margin-top:6px">Falei em voz alta</button>`}
+   <div class="fb" id="fb"></div>
+   <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="nx">Próxima frase</button></div></div>`;
+  const reveal=()=>document.getElementById("de").style.filter="none";
+  document.getElementById("de").onclick=reveal;document.getElementById("rv").onclick=reveal;
+  document.getElementById("slow").onclick=()=>{const r=S.rate;S.rate=.6;speak(x.de);S.rate=r};
+  document.getElementById("nx").onclick=()=>{F=null;vFalar()};
+  const count=()=>{l.speak++;active();save();header()};
+  const sd=document.getElementById("said");if(sd)sd.onclick=()=>{count();F=null;vFalar()};
+  const mic=document.getElementById("mic");
+  if(mic)mic.onclick=()=>{let r;try{r=new SR()}catch(e){return}r.lang="de-DE";r.interimResults=false;r.maxAlternatives=3;
+    const st=document.getElementById("st"),fb=document.getElementById("fb");mic.classList.add("rec");st.textContent="Ouvindo…";
+    r.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);const target=norm(x.de).split(" ");
+      let best=0,heard=alts[0];alts.forEach(a=>{const w=norm(a).split(" ");const hit=target.filter(t=>w.includes(t)).length/target.length;if(hit>best){best=hit;heard=a}});
+      const p=Math.round(best*100);reveal();st.textContent="Entendi: “"+heard+"”";fb.className="fb "+(p>=70?"ok":"no");
+      fb.textContent=p>=90?"Perfeito! "+p+"%":p>=70?"Muito bom, "+p+"% das palavras":"Quase: "+p+"%. Ouça de novo e repita";count()};
+    r.onerror=e=>{st.textContent=e.error==="not-allowed"?"Permita o uso do microfone no navegador.":"Não consegui ouvir. Tente de novo."};
+    r.onend=()=>mic.classList.remove("rec");
+    try{r.start()}catch(e){mic.classList.remove("rec")}};
+}
+
+let view="rota";
+const VIEWS={rota:vRota,licao:vLicao,cartoes:vCartoes,treino:vTreino,falar:vFalar};
+function route(){const h=location.hash.slice(1);view=VIEWS[h]?h:"rota";try{speechSynthesis.cancel()}catch(e){}if(view==="treino"&&Q&&Q.i>=Q.qs.length)Q=null;flip=false;queue=[];header();VIEWS[view]()}
+addEventListener("hashchange",()=>{route();window.scrollTo({top:document.querySelector("nav").offsetTop,behavior:"smooth"})});
+route();
+}
+</script>
+</body>
+</html>
